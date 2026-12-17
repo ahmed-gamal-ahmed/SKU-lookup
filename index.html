@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SKU Lookup" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>البحث الفوري عن المنتجات | SKU Lookup</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Segoe UI", Tahoma, Arial, system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background: linear-gradient(180deg, #e2e8f0 0%, var(--bg) 180px);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-pill.ready {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .status-pill.error {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill.loading .status-dot {
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .install-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: none;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .install-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .install-btn:active {
+      transform: scale(0.98);
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      color: var(--warning);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* Search Card */
+    .search-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+    }
+
+    .search-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .shortcut-hint {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-soft);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      direction: ltr;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 14px;
+      color: var(--text-soft);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 44px 14px 48px;
+      font-size: 1.15rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text);
+      background: var(--surface-muted);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .search-input::placeholder {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 400;
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--text-soft);
+      direction: rtl;
+      text-align: right;
+    }
+
+    .search-input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .search-input:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .clear-btn {
+      position: absolute;
+      left: 10px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .clear-btn.visible {
+      display: grid;
+    }
+
+    .clear-btn:hover {
+      background: #cbd5e1;
+      color: var(--text);
+    }
+
+    .search-controls {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Loading & Error Banners */
+    .banner {
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .loading-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      flex: 1;
+    }
+
+    .loading-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+      margin: 0;
+    }
+
+    .loading-sub {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+      margin: 2px 0 0;
+    }
+
+    .progress-track {
+      margin-top: 8px;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-track.active {
+      display: block;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.12s linear;
+    }
+
+    .error-banner {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: #7f1d1d;
+    }
+
+    .error-banner h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--danger);
+    }
+
+    .error-banner p {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+    }
+
+    .code-snippet {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--danger-border);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text);
+      direction: ltr;
+    }
+
+    /* Result Card */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+      animation: fadeIn 0.14s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sku-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 700;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .match-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--success);
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .product-name {
+      margin: 0 0 18px;
+      font-size: 1.32rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .wac-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .wac-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .wac-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .wac-value {
+      font-family: var(--font-mono);
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text);
+      direction: ltr;
+      unicode-bidi: isolate;
+      line-height: 1.2;
+    }
+
+    .wac-value.missing {
+      font-family: var(--font-sans);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 148px;
+      padding: 11px 18px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .copy-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .copy-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .copy-btn.copied {
+      background: var(--success);
+    }
+
+    .copy-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Direct Google Image Search Action */
+    .image-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .image-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .image-btn:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    .image-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Not Found State */
+    .not-found-card {
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .not-found-msg {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #92400e;
+    }
+
+    .searched-code {
+      display: inline-block;
+      margin-inline-start: 6px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--warning-border);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--text);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* Suggestions */
+    .suggestions-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .suggestions-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .suggestion-btn {
+      width: 100%;
+      text-align: right;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-sans);
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .suggestion-btn:hover {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+    }
+
+    .suggestion-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .suggestion-sku {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      direction: ltr;
+      unicode-bidi: isolate;
+      align-self: flex-start;
+    }
+
+    .suggestion-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .suggestion-wac {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      direction: ltr;
+      unicode-bidi: isolate;
+      flex-shrink: 0;
+    }
+
+    /* Recent History */
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+      max-width: 100%;
+    }
+
+    .history-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .history-sku {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .history-name {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      max-width: 190px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-clear {
+      border: none;
+      background: none;
+      color: var(--text-soft);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .history-clear:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .empty-hint {
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.92rem;
+      padding: 18px 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+      @media (max-width: 540px) {
+      .app-shell {
+        padding: 16px 12px 36px;
+      }
+      .product-name {
+        font-size: 1.15rem;
+      }
+      .wac-value {
+        font-size: 1.55rem;
+      }
+      .copy-btn,
+      .image-btn {
+        width: 100%;
+      }
+      .shortcut-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 5v14"/>
+            <path d="M8 5v14"/>
+            <path d="M12 5v14"/>
+            <path d="M17 5v14"/>
+            <path d="M21 5v14"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">البحث الفوري عن المنتجات</h1>
+          <p class="brand-subtitle">الاستعلام السريع عن الاسم والتكلفة (<span dir="ltr">SKU / WAC</span>)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="installBtn" class="install-btn hidden" type="button">
+          تثبيت التطبيق
+        </button>
+        <span id="offlineBadge" class="offline-pill hidden">وضع عدم الاتصال</span>
+        <div id="dbStatus" class="status-pill loading" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="dbStatusText">جاري تحميل قاعدة البيانات...</span>
+        </div>
+      </div>
+    </header>
+
+    <section id="loadingBanner" class="banner loading-banner" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="loading-text">
+        <p id="loadingTitle" class="loading-title">جاري تحميل قاعدة البيانات...</p>
+        <p id="loadingSub" class="loading-sub">يرجى الانتظار لحظات حتى تجهيز جميع المنتجات</p>
+        <div id="progressTrack" class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="errorBanner" class="banner error-banner hidden" role="alert"></section>
+
+    <section class="search-card">
+      <label class="search-label" for="skuInput">
+        <span>رمز المنتج (<span dir="ltr">SKU</span>) أو الباركود</span>
+        <span class="shortcut-hint">للمسح السريع • اضغط <span class="kbd">Esc</span> للمسح</span>
+      </label>
+
+      <div class="search-input-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
+
+        <input
+          id="skuInput"
+          class="search-input"
+          type="text"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="امسح الباركود أو اكتب رمز SKU أو اسم المنتج..."
+          disabled
+        />
+
+        <button
+          id="clearBtn"
+          class="clear-btn"
+          type="button"
+          title="مسح البحث (Esc)"
+          aria-label="مسح البحث"
+        >✕</button>
+      </div>
+
+      <div class="search-controls">
+        <label class="toggle-label">
+          <input id="partialToggle" type="checkbox" checked />
+          <span>تفعيل الاقتراحات الجزئية عند كتابة 3 أحرف فأكثر</span>
+        </label>
+        <span id="lookupTiming" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section id="resultSection" aria-live="polite"></section>
+
+    <section id="suggestionsSection" class="suggestions-card hidden" aria-live="polite"></section>
+
+    <section id="historySection" class="history-card hidden"></section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const DATA_URL = "products.json";
+      const HISTORY_KEY = "sku_recent_lookups_v1";
+      const MAX_HISTORY = 5;
+      const MAX_SUGGESTIONS = 10;
+      const PARTIAL_MIN_CHARS = 3;
+      const PARTIAL_DEBOUNCE_MS = 140;
+
+      const skuInput = document.getElementById("skuInput");
+      const clearBtn = document.getElementById("clearBtn");
+      const partialToggle = document.getElementById("partialToggle");
+      const dbStatus = document.getElementById("dbStatus");
+      const dbStatusText = document.getElementById("dbStatusText");
+      const installBtn = document.getElementById("installBtn");
+      const offlineBadge = document.getElementById("offlineBadge");
+      const loadingBanner = document.getElementById("loadingBanner");
+      const loadingTitle = document.getElementById("loadingTitle");
+      const loadingSub = document.getElementById("loadingSub");
+      const progressTrack = document.getElementById("progressTrack");
+      const progressFill = document.getElementById("progressFill");
+      const errorBanner = document.getElementById("errorBanner");
+      const resultSection = document.getElementById("resultSection");
+      const suggestionsSection = document.getElementById("suggestionsSection");
+      const historySection = document.getElementById("historySection");
+      const lookupTiming = document.getElementById("lookupTiming");
+
+      /** @type {Record<string, { n: string, w: number | string | null }> | null} */
+      let productsDb = null;
+      /** @type {Array<{ sku: string, name: string, nameUpper: string, w: number | string | null }> | null} */
+      let searchIndex = null;
+      let partialTimer = null;
+      let copyFeedbackTimer = null;
+      let lastHistorySku = "";
+      let recentHistory = loadHistory();
+
+      function loadHistory() {
+        try {
+          const raw = sessionStorage.getItem(HISTORY_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHistory(items) {
+        try {
+          sessionStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+        } catch {
+          // Ignore storage quota/privacy restrictions; in-memory array still works.
+        }
+      }
+
+      function recordHistory(sku, product) {
+        if (!sku || sku === lastHistorySku) return;
+        lastHistorySku = sku;
+        const filtered = recentHistory.filter((entry) => entry.sku !== sku);
+        recentHistory = [{ sku, name: product.n || "" }, ...filtered].slice(0, MAX_HISTORY);
+        saveHistory(recentHistory);
+        renderHistory();
+      }
+
+      function formatWac(value) {
+        if (value === null || value === undefined || value === "") {
+          return null;
+        }
+        return String(value);
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function setStatus(state, text) {
+        dbStatus.className = `status-pill ${state}`;
+        dbStatusText.textContent = text;
+      }
+
+      function showProtocolOrFetchError(isFileProtocol, detailMessage) {
+        loadingBanner.classList.add("hidden");
+        setStatus("error", "تعذر تحميل البيانات");
+        errorBanner.classList.remove("hidden");
+
+        if (isFileProtocol) {
+          errorBanner.innerHTML = `
+            <h3>يجب تشغيل الصفحة عبر خادم محلي (Local Server)</h3>
+            <p>المتصفحات تمنع تحميل ملف <span dir="ltr"><code>products.json</code></span> عند فتح الملف مباشرة عبر بروتوكول <span dir="ltr"><code>file://</code></span>.</p>
+            <p>يرجى تشغيل خادم محلي في مجلد المشروع مثل <span dir="ltr">Live Server (127.0.0.1:5500)</span> أو عبر الطرفية:</p>
+            <div class="code-snippet">python -m http.server 5500</div>
+          `;
+          return;
+        }
+
+        errorBanner.innerHTML = `
+          <h3>تعذر تحميل ملف <span dir="ltr">products.json</span></h3>
+          <p>تأكد من وجود ملف <span dir="ltr"><code>products.json</code></span> في نفس مجلد <span dir="ltr"><code>index.html</code></span> وتشغيله عبر خادم محلي.</p>
+          <p style="font-size:0.84rem;opacity:0.85;">التفاصيل: <span dir="ltr">${escapeHtml(detailMessage)}</span></p>
+        `;
+      }
+
+      function buildSearchIndexAsync() {
+        if (searchIndex || !productsDb) return;
+        const schedule = window.requestIdleCallback || ((fn) => setTimeout(fn, 25));
+        schedule(() => {
+          if (searchIndex || !productsDb) return;
+          const keys = Object.keys(productsDb);
+          const list = new Array(keys.length);
+          for (let i = 0; i < keys.length; i++) {
+            const sku = keys[i];
+            const item = productsDb[sku];
+            const name = item.n || "";
+            list[i] = {
+              sku,
+              name,
+              nameUpper: name.toUpperCase(),
+              w: item.w,
+            };
+          }
+          searchIndex = list;
+        });
+      }
+
+      function ensureSearchIndexSync() {
+        if (searchIndex || !productsDb) return searchIndex;
+        const keys = Object.keys(productsDb);
+        const list = new Array(keys.length);
+        for (let i = 0; i < keys.length; i++) {
+          const sku = keys[i];
+          const item = productsDb[sku];
+          const name = item.n || "";
+          list[i] = {
+            sku,
+            name,
+            nameUpper: name.toUpperCase(),
+            w: item.w,
+          };
+        }
+        searchIndex = list;
+        return searchIndex;
+      }
+
+      async function fetchProductsWithProgress() {
+        if (window.location.protocol === "file:") {
+          showProtocolOrFetchError(true, "file:// protocol blocked");
+          return;
+        }
+
+        try {
+          const response = await fetch(DATA_URL, { cache: "no-cache" });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status} (${response.statusText || "Error"})`);
+          }
+
+          const contentLengthHeader = response.headers.get("Content-Length");
+          const totalBytes = contentLengthHeader ? parseInt(contentLengthHeader, 10) : 0;
+
+          let text = "";
+          if (response.body && typeof response.body.getReader === "function") {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder("utf-8");
+            const chunks = [];
+            let receivedBytes = 0;
+
+            if (totalBytes > 0) {
+              progressTrack.classList.add("active");
+            }
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              receivedBytes += value.byteLength;
+              chunks.push(decoder.decode(value, { stream: true }));
+
+              const mbLoaded = (receivedBytes / (1024 * 1024)).toFixed(2);
+              if (totalBytes > 0) {
+                const pct = Math.min(100, Math.round((receivedBytes / totalBytes) * 100));
+                progressFill.style.width = `${pct}%`;
+                loadingSub.textContent = `تم تحميل ${mbLoaded} MB (${pct}%)`;
+              } else {
+                loadingSub.textContent = `تم تحميل ${mbLoaded} MB...`;
+              }
+            }
+            chunks.push(decoder.decode());
+            text = chunks.join("");
+          } else {
+            text = await response.text();
+          }
+
+          loadingTitle.textContent = "جاري فهرسة المنتجات...";
+          await new Promise((resolve) => setTimeout(resolve, 0));
+
+          productsDb = JSON.parse(text);
+          const totalSkus = Object.keys(productsDb).length;
+          const formattedCount = totalSkus.toLocaleString("en-US");
+
+          loadingBanner.classList.add("hidden");
+          setStatus("ready", `${formattedCount} منتج`);
+          skuInput.disabled = false;
+          skuInput.focus();
+          renderEmptyHint();
+          renderHistory();
+          buildSearchIndexAsync();
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          showProtocolOrFetchError(false, message);
+        }
+      }
+
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+
+      function renderResultCard(sku, product) {
+        const wacText = formatWac(product.w);
+        const wacDisplay = wacText !== null ? escapeHtml(wacText) : "غير متوفر";
+        const wacClass = wacText !== null ? "wac-value" : "wac-value missing";
+        const rawProductName = product.n || "";
+        const productName = rawProductName ? escapeHtml(rawProductName) : "منتج بدون اسم";
+        const googleImageUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(rawProductName || sku)}`;
+
+        resultSection.innerHTML = `
+          <article class="result-card">
+            <div class="result-top">
+              <span class="sku-badge" dir="ltr">SKU: ${escapeHtml(sku)}</span>
+              <span class="match-badge">مطابقة دقيقة ✓</span>
+            </div>
+            <h2 class="product-name" dir="auto">${productName}</h2>
+            <div class="wac-box">
+              <div class="wac-meta">
+                <span class="wac-label">التكلفة (<span dir="ltr">WAC</span>)</span>
+                <span class="${wacClass}" dir="ltr">${wacDisplay}</span>
+              </div>
+              <button id="copyWacBtn" class="copy-btn" type="button" ${wacText === null ? "disabled" : ""}>
+                نسخ التكلفة
+              </button>
+            </div>
+            <div class="image-section">
+              <a
+                class="image-btn"
+                href="${escapeHtml(googleImageUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                البحث عن الصورة في جوجل
+              </a>
+            </div>
+          </article>
+        `;
+
+        if (wacText !== null) {
+          const copyBtn = document.getElementById("copyWacBtn");
+          copyBtn.addEventListener("click", async () => {
+            try {
+              await copyTextToClipboard(wacText);
+              copyBtn.classList.add("copied");
+              copyBtn.textContent = "تم النسخ ✓";
+              clearTimeout(copyFeedbackTimer);
+              copyFeedbackTimer = setTimeout(() => {
+                copyBtn.classList.remove("copied");
+                copyBtn.textContent = "نسخ التكلفة";
+              }, 1600);
+            } catch {
+              copyBtn.textContent = "تعذر النسخ";
+            }
+          });
+        }
+      }
+
+      function renderNotFound(query) {
+        resultSection.innerHTML = `
+          <div class="not-found-card" role="status">
+            <p class="not-found-msg">
+              لم يتم العثور على رمز المنتج (<span dir="ltr">SKU</span>):
+              <span class="searched-code" dir="ltr">${escapeHtml(query)}</span>
+            </p>
+          </div>
+        `;
+      }
+
+      function renderEmptyHint() {
+        resultSection.innerHTML = `
+          <div class="empty-hint">
+            ابدأ بمسح الباركود أو كتابة رمز <span dir="ltr">SKU</span> لعرض اسم المنتج والتكلفة فوراً.
+          </div>
+        `;
+      }
+
+      function findPartialMatches(queryUpper) {
+        const index = ensureSearchIndexSync();
+        if (!index) return [];
+
+        const skuMatches = [];
+        const nameMatches = [];
+
+        for (let i = 0; i < index.length; i++) {
+          const entry = index[i];
+          if (entry.sku.includes(queryUpper)) {
+            skuMatches.push(entry);
+            if (skuMatches.length >= MAX_SUGGESTIONS) {
+              return skuMatches;
+            }
+          } else if (skuMatches.length + nameMatches.length < MAX_SUGGESTIONS && entry.nameUpper.includes(queryUpper)) {
+            nameMatches.push(entry);
+          }
+        }
+
+        return skuMatches.concat(nameMatches).slice(0, MAX_SUGGESTIONS);
+      }
+
+      function renderSuggestions(matches, queryUpper) {
+        if (!matches.length) {
+          suggestionsSection.classList.add("hidden");
+          suggestionsSection.innerHTML = "";
+          return;
+        }
+
+        const itemsHtml = matches.map((item) => {
+          const wacText = formatWac(item.w);
+          return `
+            <li>
+              <button class="suggestion-btn" type="button" data-sku="${escapeHtml(item.sku)}">
+                <span class="suggestion-main">
+                  <span class="suggestion-sku" dir="ltr">${escapeHtml(item.sku)}</span>
+                  <span class="suggestion-name" dir="auto">${escapeHtml(item.name || "منتج بدون اسم")}</span>
+                </span>
+                <span class="suggestion-wac" dir="ltr">${wacText !== null ? escapeHtml(wacText) : "-"}</span>
+              </button>
+            </li>
+          `;
+        }).join("");
+
+        suggestionsSection.innerHTML = `
+          <h3 class="section-title">
+            <span>نتائج مقترحة مطابقة لـ <span dir="ltr">${escapeHtml(queryUpper)}</span></span>
+            <span>${matches.length}</span>
+          </h3>
+          <ul class="suggestions-list">${itemsHtml}</ul>
+        `;
+        suggestionsSection.classList.remove("hidden");
+      }
+
+      function clearSuggestions() {
+        suggestionsSection.classList.add("hidden");
+        suggestionsSection.innerHTML = "";
+      }
+
+      function renderHistory() {
+        if (!recentHistory.length) {
+          historySection.classList.add("hidden");
+          historySection.innerHTML = "";
+          return;
+        }
+
+        const chipsHtml = recentHistory.map((item) => `
+          <button class="history-chip" type="button" data-sku="${escapeHtml(item.sku)}" title="${escapeHtml(item.name || item.sku)}">
+            <span class="history-sku" dir="ltr">${escapeHtml(item.sku)}</span>
+            ${item.name ? `<span class="history-name" dir="auto">${escapeHtml(item.name)}</span>` : ""}
+          </button>
+        `).join("");
+
+        historySection.innerHTML = `
+          <div class="section-title">
+            <span>آخر عمليات البحث</span>
+            <button id="clearHistoryBtn" class="history-clear" type="button">مسح السجل</button>
+          </div>
+          <div class="history-list">${chipsHtml}</div>
+        `;
+        historySection.classList.remove("hidden");
+      }
+
+      function selectSku(sku) {
+        skuInput.value = sku;
+        clearBtn.classList.add("visible");
+        runLookup(true);
+        skuInput.focus();
+      }
+
+      function runLookup(immediatePartial = false) {
+        if (!productsDb) return;
+
+        clearTimeout(partialTimer);
+
+        const query = skuInput.value.trim().toUpperCase();
+        clearBtn.classList.toggle("visible", skuInput.value.length > 0);
+
+        if (!query) {
+          lastHistorySku = "";
+          lookupTiming.textContent = "";
+          clearSuggestions();
+          renderEmptyHint();
+          return;
+        }
+
+        const t0 = performance.now();
+        if (Object.prototype.hasOwnProperty.call(productsDb, query)) {
+          const product = productsDb[query];
+          const dt = (performance.now() - t0).toFixed(2);
+          lookupTiming.textContent = `O(1) • ${dt} ms`;
+          clearSuggestions();
+          renderResultCard(query, product);
+          recordHistory(query, product);
+          return;
+        }
+
+        lookupTiming.textContent = "";
+        renderNotFound(query);
+
+        if (!partialToggle.checked || query.length < PARTIAL_MIN_CHARS) {
+          clearSuggestions();
+          return;
+        }
+
+        const executePartial = () => {
+          const s0 = performance.now();
+          const matches = findPartialMatches(query);
+          const sdt = (performance.now() - s0).toFixed(1);
+          renderSuggestions(matches, query);
+          if (matches.length) {
+            lookupTiming.textContent = `${matches.length} اقتراح • ${sdt} ms`;
+          }
+        };
+
+        if (immediatePartial) {
+          executePartial();
+        } else {
+          partialTimer = setTimeout(executePartial, PARTIAL_DEBOUNCE_MS);
+        }
+      }
+
+      function clearSearch() {
+        clearTimeout(partialTimer);
+        skuInput.value = "";
+        clearBtn.classList.remove("visible");
+        lastHistorySku = "";
+        lookupTiming.textContent = "";
+        clearSuggestions();
+        if (productsDb) {
+          renderEmptyHint();
+        }
+        skuInput.focus();
+      }
+
+      skuInput.addEventListener("input", () => runLookup(false));
+
+      skuInput.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          clearSearch();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          runLookup(true);
+        }
+      });
+
+      clearBtn.addEventListener("click", clearSearch);
+
+      partialToggle.addEventListener("change", () => {
+        runLookup(true);
+        skuInput.focus();
+      });
+
+      suggestionsSection.addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-sku]");
+        if (btn) {
+          selectSku(btn.getAttribute("data-sku"));
+        }
+      });
+
+      historySection.addEventListener("click", (event) => {
+        if (event.target.id === "clearHistoryBtn") {
+          recentHistory = [];
+          lastHistorySku = "";
+          saveHistory([]);
+          renderHistory();
+          skuInput.focus();
+          return;
+        }
+        const chip = event.target.closest("[data-sku]");
+        if (chip) {
+          selectSku(chip.getAttribute("data-sku"));
+        }
+      });
+
+      // Global Escape shortcut for fast scanner workflow
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !skuInput.disabled) {
+          clearSearch();
+        }
+      });
+
+      function updateOnlineStatus() {
+        offlineBadge.classList.toggle("hidden", navigator.onLine);
+      }
+
+      function setupPwa() {
+        updateOnlineStatus();
+        window.addEventListener("online", updateOnlineStatus);
+        window.addEventListener("offline", updateOnlineStatus);
+
+        if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+          const registerSw = () => {
+            navigator.serviceWorker.register("./sw.js").catch(() => {
+              // Ignore registration failures on unsupported environments.
+            });
+          };
+          if (document.readyState === "complete") {
+            registerSw();
+          } else {
+            window.addEventListener("load", registerSw);
+          }
+        }
+
+        let deferredInstallPrompt = null;
+
+        window.addEventListener("beforeinstallprompt", (event) => {
+          event.preventDefault();
+          deferredInstallPrompt = event;
+          installBtn.classList.remove("hidden");
+        });
+
+        installBtn.addEventListener("click", async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          installBtn.classList.add("hidden");
+        });
+
+        window.addEventListener("appinstalled", () => {
+          deferredInstallPrompt = null;
+          installBtn.classList.add("hidden");
+        });
+      }
+
+      setupPwa();
+      fetchProductsWithProgress();
+    })();
+  </script>
+</body>
+</html>
